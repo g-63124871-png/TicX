@@ -2,6 +2,9 @@ name: Build Tick(x) APK
 
 on:
   push:
+    paths-ignore:
+      - "tembak-pemadam/**"
+      - ".github/workflows/build-tembak.yml"
   workflow_dispatch:
 
 permissions:
