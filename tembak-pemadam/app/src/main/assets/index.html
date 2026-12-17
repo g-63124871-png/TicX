@@ -97,7 +97,7 @@ input.codein{width:100%;font:800 34px "Baloo 2";letter-spacing:10px;text-align:c
 <section id="sIntro" class="on" aria-label="Pembukaan">
 <button class="skip" id="bSkip">Langkau ›</button>
 <div class="ttl"><div class="w" id="tw1"></div><div class="w w2" id="tw2"></div><div class="sub">~ Siri Zaman Sekolah ~</div></div>
-<div><div class="tap">Ketik untuk mula</div><div class="credit">Jentik · Naik atas · Menang</div></div>
+<div><div class="tap">Ketik untuk mula</div><div class="credit">Jentik · Naik atas · Menang · ♪</div></div>
 </section>
 
 <section class="scr" id="sMenu"><div class="book">
@@ -109,6 +109,7 @@ input.codein{width:100%;font:800 34px "Baloo 2";letter-spacing:10px;text-align:c
 <button class="btn blu" id="bOn">Main Online<small>Kod bilik dengan kawan</small></button>
 <button class="btn" id="bDuo">Dua Pemain<small>Satu telefon, bergilir</small></button>
 <button class="btn" id="bHelp">Cara Main</button>
+<button class="btn musBtn" type="button">♪ Muzik: Hidup</button>
 </div></section>
 
 <section class="scr" id="sLevels"><div class="book">
@@ -153,6 +154,7 @@ input.codein{width:100%;font:800 34px "Baloo 2";letter-spacing:10px;text-align:c
 <button class="btn pri" id="bResume">Sambung</button>
 <button class="btn" id="bRestart">Mula Semula</button>
 <button class="btn" id="bQuit">Menu Utama</button>
+<button class="btn musBtn" type="button">♪ Muzik: Hidup</button>
 </div></section>
 
 <section class="scr" id="sResult"><div class="book">
@@ -368,7 +370,7 @@ function buildDesk(W,H,k){const key=W+'x'+H+'x'+k;if(key===deskKey)return;deskKe
 /* ================= AUDIO ================= */
 let ac=null,gest=false;
 function bell(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();o.type='square';o.frequency.value=1250;o2.type='square';o2.frequency.value=1870;lfo.frequency.value=28;lg.gain.value=0.05;lfo.connect(lg);lg.connect(g.gain);o.connect(g);o2.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0.06,t);g.gain.setValueAtTime(0.06,t+1.1);g.gain.exponentialRampToValueAtTime(0.001,t+1.5);[o,o2,lfo].forEach(x=>{x.start(t);x.stop(t+1.55)})}catch(e){}}
-function sfx(kind,s){if(!gest)return;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)()}const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);
+function sfx(kind,s){if(!gest)return;try{if(!ensureAC())return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);
  const v=Math.min(1,(s||300)/700);
  if(kind==='hit'){o.type='triangle';o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(140,t+0.08);g.gain.setValueAtTime(0.25*v,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.1)}
  else if(kind==='flick'){o.type='square';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(200,t+0.05);g.gain.setValueAtTime(0.08,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.06)}
@@ -377,6 +379,33 @@ function sfx(kind,s){if(!gest)return;try{if(!ac){ac=new(window.AudioContext||win
  else if(kind==='fall'){o.type='sawtooth';o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(60,t+0.5);g.gain.setValueAtTime(0.12,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.5)}
  else if(kind==='win'||kind==='lose'){const ns=kind==='win'?[523,659,784,1047]:[392,330,262];o.type='square';ns.forEach((f,i)=>o.frequency.setValueAtTime(f,t+i*0.11));g.gain.setValueAtTime(0.09,t);g.gain.setValueAtTime(0.09,t+ns.length*0.11-0.02);g.gain.exponentialRampToValueAtTime(0.001,t+ns.length*0.11+0.1)}
  o.start(t);o.stop(t+0.6)}catch(e){}}
+
+
+/* ================= MUSIC (opening & menu) ================= */
+function ensureAC(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}return ac}
+const MUS={on:true,playing:false,next:0,idx:0,timer:null,gain:null,nz:null};
+try{MUS.on=localStorage.getItem('tp_mute')!=='1'}catch(e){}
+const NF=n=>{const m=/^([A-G])(#?)(\d)$/.exec(n);if(!m)return 0;const k={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0);return 440*Math.pow(2,(k+12*(+m[3]+1)-69)/12)};
+const MEL=('E5 G5 C6 G5 A5 G5 E5 - F5 A5 D6 A5 B5 A5 F5 - E5 G5 C6 E6 D6 C6 B5 A5 G5 - E5 - C5 - - - '+
+ 'E5 G5 C6 G5 A5 G5 E5 - F5 A5 D6 A5 B5 A5 G5 F5 E5 G5 C6 B5 A5 G5 F5 D5 C5 - G4 - C5 - - -').split(' ');
+const BAS='C3 G3 C3 G3 F3 C4 F3 C4 C3 G3 A3 E3 G2 D3 G2 B2 C3 G3 C3 G3 F3 C4 F3 C4 C3 E3 F3 G3 C3 G2 C3 -'.split(' ');
+function mTone(type,f,t,d,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(MUS.gain);o.start(t);o.stop(t+d+0.03)}
+function mNoise(t,d,v,hp){if(!MUS.nz){const b=ac.createBuffer(1,ac.sampleRate*0.3,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;MUS.nz=b}
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=MUS.nz;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(f);f.connect(g);g.connect(MUS.gain);s.start(t);s.stop(t+d+0.02)}
+function mStep(i,t,sp){const n=MEL[i];
+ if(n!=='-'){let len=1;while(MEL[(i+len)%MEL.length]==='-'&&len<4)len++;const f=NF(n);mTone('square',f,t,sp*len*0.92,0.07);mTone('triangle',f*2,t,sp*0.5,0.025)}
+ if(i%2===0){const b=BAS[i/2];if(b!=='-')mTone('triangle',NF(b),t,sp*1.7,0.2)}
+ if(i%4===0){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+0.12);g.gain.setValueAtTime(0.35,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.15);o.connect(g);g.connect(MUS.gain);o.start(t);o.stop(t+0.17)}
+ if(i%8===4)mNoise(t,0.12,0.16,1500);
+ mNoise(t,0.035,i%2?0.035:0.05,7000)}
+function musSched(){if(!MUS.playing)return;const sp=60/138/2;while(MUS.next<ac.currentTime+0.25){mStep(MUS.idx%MEL.length,MUS.next,sp);MUS.next+=sp;MUS.idx++}}
+function musStart(){if(!MUS.on||MUS.playing||!ensureAC())return;if(ac.state!=='running'){ac.resume().then(()=>{if(ac.state==='running')musStart()}).catch(()=>{});return}
+ MUS.playing=true;MUS.gain=ac.createGain();MUS.gain.gain.setValueAtTime(0.0001,ac.currentTime);MUS.gain.gain.linearRampToValueAtTime(0.55,ac.currentTime+0.3);MUS.gain.connect(ac.destination);
+ MUS.next=ac.currentTime+0.08;MUS.idx=0;MUS.timer=setInterval(musSched,60);musSched()}
+function musStop(fade){if(!MUS.playing)return;MUS.playing=false;clearInterval(MUS.timer);const g=MUS.gain;const t=ac.currentTime;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0.0001,t+(fade||0.6))}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},((fade||0.6)+0.5)*1000)}
+function musLabel(){document.querySelectorAll('.musBtn').forEach(b=>b.textContent=MUS.on?'♪ Muzik: Hidup':'♪ Muzik: Tutup')}
+function musToggle(){MUS.on=!MUS.on;try{localStorage.setItem('tp_mute',MUS.on?'0':'1')}catch(e){}musLabel();if(MUS.on){if(!S.world||S.mode==='intro')musStart()}else musStop(0.2)}
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else ac.resume().catch(()=>{})});
 
 /* ================= GAME STATE ================= */
 const cv=$('cv'),ctx=cv.getContext('2d');
@@ -406,7 +435,7 @@ function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggl
 function hideAll(){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));setHud(true)}
 function setHud(on){$('hudTop').style.visibility=$('hudBot').style.visibility=on?'visible':'hidden'}
 
-function startMatch(mode,opts){S.mode=mode;S.score=[0,0];S.round=0;S.lostRounds=0;S.shotN=0;S.paused=false;
+function startMatch(mode,opts){musStop(0.8);S.mode=mode;S.score=[0,0];S.round=0;S.lostRounds=0;S.shotN=0;S.paused=false;
  if(mode==='ai'){S.lv=opts.lv;const L=LEVELS[S.lv];const of=L.boss?('BOSS'+L.boss):(L.opp===myFlag?'DE':L.opp);S.flags=[myFlag,of];
   S.names=['Kamu',eraserSpec(of).name];S.need=L.boss?3:2;S.me=0;S.flip=false}
  else if(mode==='duo'){S.flags=[myFlag,myFlag==='ID'?'MY':'ID'];S.names=['Pemain 1','Pemain 2'];S.need=3;S.me=0;S.flip=false}
@@ -563,10 +592,12 @@ function introTick(dt){const I=S.intro;if(!I)return;I.t+=dt;
 function splitWord(el,txt,off){el.innerHTML='';[...txt].forEach((ch,i)=>{const sp=document.createElement('span');sp.textContent=ch;sp.style.setProperty('--i',i+off);el.appendChild(sp)})}
 splitWord($('tw1'),'TEMBAK',0);splitWord($('tw2'),'PEMADAM',6);
 let introDone=false;
-function endIntro(){if(introDone)return;introDone=true;gest=true;bell();$('sIntro').classList.remove('on','go');S.intro=null;if(S.state==='aim')S.state='done';S.aim=null;show('sMenu')}
+function endIntro(){if(introDone)return;introDone=true;gest=true;bell();musStart();$('sIntro').classList.remove('on','go');S.intro=null;if(S.state==='aim')S.state='done';S.aim=null;show('sMenu')}
 $('sIntro').addEventListener('click',e=>{if(!S.intro||S.intro.title||e.target.id==='bSkip')endIntro()});
 $('bSkip').onclick=e=>{e.stopPropagation();endIntro()};
-document.addEventListener('pointerdown',()=>{gest=true},{capture:true,once:false});
+document.addEventListener('pointerdown',()=>{gest=true;if(S.mode==='intro')musStart()},{capture:true,once:false});
+// try autoplay (works in the Android app)
+if(ensureAC()){ac.resume().then(()=>{if(ac.state==='running'){gest=true;musStart()}}).catch(()=>{})}
 
 /* ================= MENUS ================= */
 function flagBtn(f){const b=document.createElement('button');b.className='fl'+(f===myFlag?' sel':'');b.setAttribute('aria-label',FLAGNAME[f]);const c=document.createElement('canvas');c.width=112;c.height=80;drawFlag(c.getContext('2d'),f,0,0,112,80);b.appendChild(c);
@@ -583,10 +614,11 @@ $('bHost').onclick=()=>{const code=String(1000+Math.floor(Math.random()*9000));n
 $('bJoin').onclick=()=>{const c=$('codeIn').value.replace(/\D/g,'');if(c.length!==4){toast('Masukkan 4 nombor',null,1200);return}net.open(c,'guest')};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(net.r&&(S.mode==='intro'||!S.mode)){net.r.leave().catch(()=>{});net.r=null}show('sMenu')});
 $('menuBtn').onclick=()=>{if(!S.world||S.mode==='intro'){show('sMenu');return}S.paused=S.mode!=='online';show('sPause')};
+document.querySelectorAll('.musBtn').forEach(b=>b.onclick=musToggle);musLabel();
 $('bResume').onclick=()=>{S.paused=false;hideAll()};
 $('bRestart').onclick=()=>{if(S.mode==='online'){toast('Tidak boleh dalam online',null,1200);return}startMatch(S.mode,{lv:S.lv})};
 $('bQuit').onclick=()=>quit();
-function quit(){setHud(false);if(S.mode==='online'&&net.r){net.r.leave().catch(()=>{});net.r=null}backdrop(false);show('sMenu')}
+function quit(){setHud(false);musStart();if(S.mode==='online'&&net.r){net.r.leave().catch(()=>{});net.r=null}backdrop(false);show('sMenu')}
 $('rNext').onclick=()=>startMatch('ai',{lv:S.lv+1});
 $('rAgain').onclick=()=>{if(S.mode==='online'){net.again=(net.pres.again||0)+1;net.set({again:net.again});$('rSub').textContent='Menunggu lawan setuju…';if(net.opp)net.peers(net.r.peers());return}startMatch(S.mode,{lv:S.lv})};
 $('rMenu').onclick=()=>quit();
@@ -607,7 +639,7 @@ const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({flag:myFlag}));
 
 /* test hooks */
-window.__tp={drawFlag,drawEraser,mkBody,eraserSpec,makeWorld,simShot,judge,aiPlan,S,step,VMAX};
+window.__tp={MUS,drawFlag,drawEraser,mkBody,eraserSpec,makeWorld,simShot,judge,aiPlan,S,step,VMAX};
 
 setHud(false);resize();backdrop(!matchMedia('(prefers-reduced-motion: reduce)').matches);if(S.intro.t>=9)$('sIntro').classList.add('go');requestAnimationFrame(frame);net.init();
 }
