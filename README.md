@@ -1,4 +1,4 @@
-# Tic-X
+# Tick(x)
 
 Connect your marks, trap your rival! A dots-vs-crosses capture game for Android.
 
@@ -8,9 +8,9 @@ Connect your marks, trap your rival! A dots-vs-crosses capture game for Android.
 
 ## Getting the APK
 Every push builds the app automatically. Direct download (latest build):
-https://github.com/g-63124871-png/ticx/releases/latest/download/TicX.apk
+https://github.com/g-63124871-png/ticx/releases/latest/download/TickX.apk
 
 Or open the **Actions** tab, click the latest
-**Build Tic-X APK** run, and download **TicX-APK** under *Artifacts*.
+**Build Tick(x) APK** run, and download **TickX-APK** under *Artifacts*.
 
 The game itself is `app/src/main/assets/index.html`.

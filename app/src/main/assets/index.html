@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#f4f1ea">
-<title>Tic-X</title>
-<meta name="claude:search" content="Tic-X: a pencil-and-paper capture game on graph paper: one player places blue dots, the other red crosses, on grid corners, and you score by enclosing opponent marks inside a connected chain of your own (board edges do not count as walls). Play against the computer, pass-and-play on one phone, or online with a 4-digit room code. Malay-language interface.">
+<title>Tick(x)</title>
+<meta name="claude:search" content="Tick(x): a pencil-and-paper capture game on graph paper: one player places blue dots, the other red crosses, on grid corners, and you score by enclosing opponent marks inside a connected chain of your own (board edges do not count as walls). Play against the computer, pass-and-play on one phone, or online with a 4-digit room code. Malay-language interface.">
 <style>
   :root{
     color-scheme:light;
@@ -24,7 +24,7 @@
   .screen.on{display:flex}
   h1{font-size:30px;margin:18px 0 0;text-align:center;letter-spacing:-.5px}
   h1 .d{color:var(--p0)} h1 .x{color:var(--p1)}
-  .mlogo{font-size:clamp(52px,15vw,76px);font-weight:900;letter-spacing:-2px;line-height:1;margin-top:22px}
+  .mlogo{font-size:clamp(46px,13vw,68px);font-weight:900;letter-spacing:-2px;line-height:1;margin-top:22px}
   .sub{text-align:center;color:var(--muted);margin:0 0 6px;font-size:15px}
   .card{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:16px;box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;gap:10px}
   label{font-size:14px;font-weight:600;display:block}
@@ -75,7 +75,7 @@
     background-size:22px 22px;background-position:-1px -1px;transition:opacity .45s, transform .45s;cursor:pointer;user-select:none}
   #intro.out{opacity:0;transform:scale(1.08);pointer-events:none}
   #introCv{width:min(72vw,320px);aspect-ratio:1/1}
-  .ilogo{font-size:clamp(56px,17vw,92px);font-weight:900;letter-spacing:-3px;margin:0;line-height:1;opacity:0;transform:translateY(-60px) scale(.6)}
+  .ilogo{font-size:clamp(50px,14vw,84px);font-weight:900;letter-spacing:-3px;margin:0;line-height:1;opacity:0;transform:translateY(-60px) scale(.6)}
   .ilogo .x{color:var(--p1)} .ilogo .d{color:var(--p0)}
   .ilogo.in{animation:drop .7s cubic-bezier(.2,1.6,.4,1) forwards}
   @keyframes drop{to{opacity:1;transform:none}}
@@ -91,13 +91,13 @@
 <body>
 <div id="intro">
   <canvas id="introCv"></canvas>
-  <h1 class="ilogo" id="iLogo"><span class="d">Tic</span>-<span class="x">X</span></h1>
+  <h1 class="ilogo" id="iLogo"><span class="d">Tick</span><span class="x">(x)</span></h1>
   <p class="itag" id="iTag">Connect your marks · trap your rival</p>
   <div class="itap" id="iTap">TAP TO START</div>
 </div>
 
 <section class="screen on" id="menu">
-  <h1 class="mlogo"><span class="d">Tic</span>-<span class="x">X</span></h1>
+  <h1 class="mlogo"><span class="d">Tick</span><span class="x">(x)</span></h1>
   <p class="sub">Connect your marks, trap your rival!</p>
   <div class="card">
     <label for="name">Your name</label>
@@ -651,7 +651,7 @@ $('code').addEventListener('input',()=>{ $('code').value=$('code').value.replace
 /* ---------- online (Supabase Realtime) ---------- */
 let sb=null;
 function onlineReady(){
-  if(location.protocol!=='file:'){ $('menuErr').textContent='Online play works in the Tic-X Android app.'; return false; }
+  if(location.protocol!=='file:'){ $('menuErr').textContent='Online play works in the Tick(x) Android app.'; return false; }
   if(!SUPABASE_URL||!SUPABASE_KEY){ $('menuErr').textContent='Online mode is not connected yet.'; return false; }
   if(!window.supabase){ $('menuErr').textContent='No internet. Please try again.'; return false; }
   $('menuErr').textContent=''; return true;
@@ -727,7 +727,7 @@ $('btnJoin').onclick=()=>{
 };
 $('btnCancel').onclick=()=>{ leaveNet(); show('menu'); };
 $('btnShare').onclick=async()=>{
-  const txt=`Let's play Tic-X! Room code: ${$('waitCode').textContent}`;
+  const txt=`Let's play Tick(x)! Room code: ${$('waitCode').textContent}`;
   try{ if(navigator.share) await navigator.share({text:txt}); else { await navigator.clipboard.writeText(txt); $('btnShare').textContent='Code copied ✓'; } }catch(e){}
 };
 

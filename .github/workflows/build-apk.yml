@@ -1,4 +1,4 @@
-name: Build Tic-X APK
+name: Build Tick(x) APK
 
 on:
   push:
@@ -26,18 +26,22 @@ jobs:
         run: gradle assembleDebug --no-daemon
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk TicX.apk
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk TickX.apk
+          cp TickX.apk TicX.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TicX-APK
-          path: TicX.apk
+          name: TickX-APK
+          path: TickX.apk
 
       - name: Publish download link
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Tic-X (latest build)
-          body: "Download TicX.apk below and open it on your Android phone to install."
-          files: TicX.apk
+          name: Tick(x) (latest build)
+          body: "Download TickX.apk below and open it on your Android phone to install."
+          files: |
+            TickX.apk
+            TicX.apk
           make_latest: true
