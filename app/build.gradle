@@ -11,7 +11,17 @@ android {
         versionCode 2
         versionName "1.1"
     }
+    signingConfigs {
+        // Tandatangan tetap: kemas kini APK boleh dipasang terus atas versi lama
+        debug {
+            storeFile file('ticx-debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
     buildTypes {
+        debug { signingConfig signingConfigs.debug }
         release { minifyEnabled false }
     }
     compileOptions {
