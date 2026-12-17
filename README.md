@@ -1,1 +1,13 @@
-# TicX
+# Tic-X
+
+Connect your marks, trap your rival! A dots-vs-crosses capture game for Android.
+
+- Level mode, free play vs computer (Easy / Hard), 2 players on one phone, and online rooms (4-digit code)
+- Gold bonus marks give 4 free moves
+- Board sizes: Small, Medium, Large, Mega
+
+## Getting the APK
+Every push builds the app automatically: open the **Actions** tab, click the latest
+**Build Tic-X APK** run, and download **TicX-APK** under *Artifacts*.
+
+The game itself is `app/src/main/assets/index.html`.
