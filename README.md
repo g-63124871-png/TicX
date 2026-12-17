@@ -7,7 +7,10 @@ Connect your marks, trap your rival! A dots-vs-crosses capture game for Android.
 - Board sizes: Small, Medium, Large, Mega
 
 ## Getting the APK
-Every push builds the app automatically: open the **Actions** tab, click the latest
+Every push builds the app automatically. Direct download (latest build):
+https://github.com/g-63124871-png/ticx/releases/latest/download/TicX.apk
+
+Or open the **Actions** tab, click the latest
 **Build Tic-X APK** run, and download **TicX-APK** under *Artifacts*.
 
 The game itself is `app/src/main/assets/index.html`.

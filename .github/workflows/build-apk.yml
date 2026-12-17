@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,3 +32,12 @@ jobs:
         with:
           name: TicX-APK
           path: TicX.apk
+
+      - name: Publish download link
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Tic-X (latest build)
+          body: "Download TicX.apk below and open it on your Android phone to install."
+          files: TicX.apk
+          make_latest: true
