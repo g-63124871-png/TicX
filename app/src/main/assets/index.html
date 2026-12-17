@@ -217,7 +217,7 @@ function goldStep(g){
     }
   }
 }
-function cloneG(g){ return {...g, bonus:g.bonus.slice(), cell:g.cell.slice(), dead:g.dead.slice(), terr:g.terr.slice(), pocket:g.pocket.slice(), caps:g.caps, score:g.score.slice(), moves:g.moves, lastCap:null}; }
+function cloneG(g){ return {...g, bonus:g.bonus.slice(), cell:g.cell.slice(), dead:g.dead.slice(), terr:g.terr.slice(), pocket:g.pocket.slice(), caps:g.caps, score:g.score.slice(), moves:g.moves, lastCap:null, sim:true}; }
 const wall=(g,k,p)=>g.cell[k]===p && !g.dead[k];
 function nb4(g,i){ const n=g.n,r=Math.floor(i/n),c=i%n,o=[]; if(r>0)o.push(i-n); if(r<n-1)o.push(i+n); if(c>0)o.push(i-1); if(c<n-1)o.push(i+1); return o; }
 function nb8(g,i){ const n=g.n,r=Math.floor(i/n),c=i%n,o=[]; for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){ if(!a&&!b) continue; const R=r+a,C=c+b; if(R>=0&&C>=0&&R<n&&C<n) o.push(R*n+C);} return o; }
@@ -300,11 +300,28 @@ function applyMove(g,i){
   if(g.gold && g.gold.i===i){ if(g.gold.t===p){ g.bonus[p]+=GOLD_FREE; g.lastGold={p}; } else g.goldMsg='blocked'; g.gold=null; }
   if(g.bonus[p]>0){ g.bonus[p]--; g.turn=p; } else g.turn=1-p;
   goldStep(g);
+  if(!g.sim) g.stuck = !canScore(g,0) && !canScore(g,1);
   if(!anyLegal(g,g.turn) && anyLegal(g,1-g.turn)){ g.bonus[g.turn]=0; g.turn=1-g.turn; }
   return true;
 }
 function anyLegal(g,p){ for(let i=0;i<g.n*g.n;i++) if(legal(g,i,p)) return true; return false; }
-const isOver = g => g.ended || (!anyLegal(g,0) && !anyLegal(g,1));
+// Bolehkah pemain p masih dapat mata? Uji paling murah hati: isi SEMUA tempat kosong dengan tanda p.
+// Kalau itu pun tak mengepung mana-mana tanda lawan, p memang tak boleh dapat mata lagi.
+function canScore(g,p){
+  const n=g.n, h={n, cell:g.cell.slice(), dead:g.dead};
+  for(let i=0;i<n*n;i++) if(h.cell[i]===-1 && g.terr[i]===-1) h.cell[i]=p;
+  const {lab}=labels(h,p), open=new Set();
+  for(let i=0;i<n*n;i++){ const r=Math.floor(i/n),c=i%n; if(lab[i]>=0&&(r===0||c===0||r===n-1||c===n-1)) open.add(lab[i]); }
+  for(let i=0;i<n*n;i++) if(lab[i]>=0 && !open.has(lab[i]) && h.cell[i]===1-p && !h.dead[i]) return true;
+  // tanda lawan yang BELUM diletak: tempat kosong di dalam papan yang masih boleh dikepung
+  for(let e=0;e<n*n;e++){
+    if(g.cell[e]!==-1 || g.terr[e]!==-1 || g.pocket[e]===p) continue;
+    const r=Math.floor(e/n),c=e%n; if(r===0||c===0||r===n-1||c===n-1) continue;
+    if(nb4(g,e).every(k=>lab[k]<0 || !open.has(lab[k]))) return true;
+  }
+  return false;
+}
+const isOver = g => g.ended || g.stuck || (!anyLegal(g,0) && !anyLegal(g,1));
 
 /* ---------- komputer ---------- */
 let aiLevel='hard', aiBusy=false;
@@ -373,6 +390,22 @@ function wowie(k){                                // kepung!
 function note(a,f,t,d,type,vol){ const o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
   g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.02); g.gain.setValueAtTime(vol,t+d*0.7); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
   o.connect(g).connect(a.destination); o.start(t); o.stop(t+d+0.05); }
+function cheerSound(){                            // sorakan + tepukan tahniah
+  const a=ac(); if(!a) return; const t=a.currentTime, len=3.2;
+  const buf=a.createBuffer(1, a.sampleRate*len, a.sampleRate), d=buf.getChannelData(0);
+  for(let c=0;c<260;c++){ const st=Math.floor((0.05+Math.random()*(len-0.6))*a.sampleRate), L=Math.floor(a.sampleRate*0.018), v=0.25+Math.random()*0.5;
+    for(let k=0;k<L;k++) d[st+k]+=(Math.random()*2-1)*v*Math.exp(-k/(L*0.25)); }   // tepukan
+  const src=a.createBufferSource(); src.buffer=buf;
+  const hp=a.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=900;
+  const g=a.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.45,t+0.4); g.gain.setValueAtTime(0.45,t+len-0.9); g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+  src.connect(hp).connect(g).connect(a.destination); src.start(t);
+  [0.15,0.5,0.95].forEach((dt,i)=>{ // "yaay!"
+    const o=a.createOscillator(), f=a.createBiquadFilter(), gg=a.createGain(), s0=t+dt;
+    o.type='sawtooth'; o.frequency.setValueAtTime(300+i*60,s0); o.frequency.exponentialRampToValueAtTime(520+i*60,s0+0.35);
+    f.type='bandpass'; f.Q.value=4; f.frequency.setValueAtTime(700,s0); f.frequency.exponentialRampToValueAtTime(1800,s0+0.3);
+    gg.gain.setValueAtTime(0.0001,s0); gg.gain.exponentialRampToValueAtTime(0.25,s0+0.05); gg.gain.exponentialRampToValueAtTime(0.0001,s0+0.5);
+    o.connect(f).connect(gg).connect(a.destination); o.start(s0); o.stop(s0+0.55); });
+}
 function winSound(){                              // fanfare + "WOOOW"
   const a=ac(); if(!a) return; const t=a.currentTime;
   [523,659,784,1047].forEach((f,i)=>{ note(a,f,t+i*0.11,0.16,'square',0.12); note(a,f/2,t+i*0.11,0.16,'triangle',0.15); });
@@ -491,7 +524,7 @@ function refresh(){
   const over=isOver(G);
   $('pl0').classList.toggle('turn',!over&&G.turn===0); $('pl1').classList.toggle('turn',!over&&G.turn===1);
   let st;
-  if(over) st='Game over!';
+  if(over) st= G.stuck&&!G.ended ? 'No more points possible — game over!' : 'Game over!';
   else if(mode==='local') st=`Turn: ${names[G.turn]} (${G.turn?'✕':'●'})`;
   else if(mode==='ai') st= G.turn===0 ? 'Your turn (●)' : 'Computer is thinking…';
   else if(!net||!net.ready) st='Waiting for opponent…';
@@ -516,16 +549,20 @@ function showEnd(){
   const [a,b]=G.score; let t;
   if(a===b) t="It's a draw!";
   else { const w=a>b?0:1;
-    if(mode==='online') t= w===me?'You win! 🎉':`${names[w]} wins`;
+    if(mode==='online') t=`🏆 Player ${w+1} wins!`;
     else if(mode==='ai') t= w===0?'You win! 🎉':'Computer wins 🤖';
     else t=`${names[w]} wins! 🎉`; }
   if(soundOn){
     if(a===b) drawSound();
     else { const w=a>b?0:1; const mine = mode==='online'?me:0;
-      if(mode==='local' || w===mine) winSound(); else loseSound(); }
+      if(mode==='online'){ winSound(); setTimeout(cheerSound,1200); }
+      else if(mode==='local' || w===mine) winSound(); else loseSound(); }
   }
-  $('winTxt').textContent=t; $('winSub').textContent=`${names[0]} ${a} – ${b} ${names[1]}`;
-  $('btnAgain').disabled=false; $('btnAgain').textContent='Play again';
+  const why = G.stuck && !G.ended ? 'No more points can be scored.\n' : '';
+  let sub=`${names[0]} ${a} – ${b} ${names[1]}`;
+  if(mode==='online' && a!==b){ const w=a>b?0:1; sub=`${names[w]} (${w?'✕':'●'}) is the winner${w===me?' — that\'s you! 🎉':''}\n${sub}`; }
+  $('winTxt').textContent=t; $('winSub').textContent=why+sub; $('winSub').style.whiteSpace='pre-line';
+  $('btnAgain').disabled=false; $('btnAgain').textContent= mode==='online' ? '⚔️ Battle again' : 'Play again';
   $('endOv').classList.add('on');
 }
 
@@ -665,7 +702,9 @@ function onMsg(p){
     if(p.k!==G.moves.length+1){ if(net.role==='guest') send({t:'hello',id:myId,name:myName()}); return; }
     applyMove(G,p.i); moveSound(G); refresh(); return;
   }
-  if(p.t==='again'){ net.wantAgain[1-me]=true; tryRematch(); return; }
+  if(p.t==='again'){ net.wantAgain[1-me]=true;
+    if(!net.wantAgain[me]){ $('btnAgain').textContent='⚔️ Accept the battle!'; $('winSub').textContent+=`\n${names[1-me]} wants a rematch!`; }
+    tryRematch(); return; }
   if(p.t==='bye'){ net.ready=false; $('net').textContent='⚠️ Opponent has left.'; if(G) refresh(); }
 }
 function tryRematch(){
